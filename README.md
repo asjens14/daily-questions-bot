@@ -5,12 +5,13 @@ Commands:
 /help >> show available commands  
   
 Mod Commands:  
-/dqsend >> send question to channel  
+/dqsend (id) >> send question to channel  
 /queue >> show question queue  
-/updatenum >> update question number  
+/updatenum >> update question number    
   
-  
-~~/dq weekday [question][category][weekday]~~ fixing implementation  
+~~/dq weekday [question][category][weekday]~~ fixing implementation    
   
 built using discord.js  
-uses a sqlite DB for storage
+uses a sqlite DB for storage  
+
+task functionality based on https://github.com/KristofFennecKitsune/TaskMasterDiscordBot
