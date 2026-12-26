@@ -28,8 +28,8 @@ export async function sendDailyQuestion(channel, questionId = null) {
   .setDescription(question.question_text);
   if (question.category) embed.addFields({ name: "Category", value: question.category });
   if (question.weekDay) embed.addFields({ name: "Week Day", value: question.weekDay });
-  embed.setFooter({ text: "-------------------- \nSubmit your own question with `/dq simple` or `/dq poll`" });
-  
+  embed.setFooter({ text: "-------------------- \nSubmit your own question with `/dq simple` or `/dq poll`. you don't need to be a mod to submit questions" });
+
   try {
     const isPoll = question.question_type === "poll";
     const options = question.poll_options ? JSON.parse(question.poll_options) : [];

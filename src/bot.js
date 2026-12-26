@@ -1,3 +1,4 @@
+import "dotenv/config";
 import {
   Client,
   Collection,
@@ -6,16 +7,14 @@ import {
   MessageFlags,
   Partials,
 } from "discord.js";
-import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import "./utils/scheduler.js";
+import { startTaskReminderLoop } from "./utils/taskReminder.js";
 
 import db from "./database/db.js";
 import { initializeDatabase } from "./database/initialize.js";
-
-dotenv.config();
 
 const client = new Client({
   intents: [
@@ -30,6 +29,8 @@ const client = new Client({
 
 client.once("clientReady", () => {
   console.log(`Logged in as ${client.user.tag}`);
+
+  startTaskReminderLoop(client);
 });
 
 client.commands = new Collection();
@@ -88,6 +89,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.on("messageCreate", async (message) => {
+  const disabledChannelIds = (process.env.DISABLE_RAT_CHANNEL_IDS || "")
+    .split(",")
+    .map((channelId) => channelId.trim())
+    .filter(Boolean);
+
+  if (disabledChannelIds.includes(String(message.channelId))) return;
+
   const regex = /\bcraz(y|ier|iest|iness|ily|ed|es)?\b/i;
 
   if (regex.test(message.content) && !message.author.bot) {
