@@ -1,14 +1,14 @@
 import { EmbedBuilder } from "discord.js";
-import { deleteQuestion, getQuestion } from "../database/questions.js";
+import { deleteQuestion, getQuestion, getQuestionById } from "../database/questions.js";
 import { incrementQuestionNumber } from "../database/settings.js";
 // import fs from "node:fs/promises";
 // import { client } from "../bot.js";
 // const queuePath = new URL("../../queue.json", import.meta.url);
 
-export async function sendDailyQuestion(channel) {
+export async function sendDailyQuestion(channel, questionId = null) {
   console.log("Sending daily question...");
 
-  const question = getQuestion();
+  const question = questionId ? getQuestionById(questionId) : getQuestion();
 
   if (!question) {
     console.log("No questions in the queue.");
@@ -20,13 +20,12 @@ export async function sendDailyQuestion(channel) {
 
   const questionNumber = incrementQuestionNumber();
 
-  deleteQuestion(question.id);
-
+  
   const embed = new EmbedBuilder()
-    .setColor(413059)
-    .setTitle(`Daily Question #${questionNumber}`)
-    .setAuthor({ name: question.nickname, iconURL: question.avatar })
-    .setDescription(question.question_text);
+  .setColor(413059)
+  .setTitle(`Daily Question #${questionNumber}`)
+  .setAuthor({ name: question.nickname, iconURL: question.avatar })
+  .setDescription(question.question_text);
   if (question.category) embed.addFields({ name: "Category", value: question.category });
   if (question.weekDay) embed.addFields({ name: "Week Day", value: question.weekDay });
   embed.setFooter({ text: "-------------------- \nSubmit your own question with `/dq simple` or `/dq poll`. you don't need to be a mod to submit questions" });
@@ -34,13 +33,13 @@ export async function sendDailyQuestion(channel) {
   try {
     const isPoll = question.question_type === "poll";
     const options = question.poll_options ? JSON.parse(question.poll_options) : [];
-
+    
     if (isPoll && options.length >= 2) {
       await channel.send({
         content: `<@&${process.env.PING_ROLE_ID}>`,
         embeds: [embed]
       });
-
+      
       await channel.send({
         poll: {
           question: { text: question.question_text },
@@ -57,6 +56,7 @@ export async function sendDailyQuestion(channel) {
       });
       console.log("Question sent")
     }
+    deleteQuestion(question.id);
   }
   catch (error) {
     console.error("Failed to send daily question:", error);
