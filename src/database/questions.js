@@ -12,6 +12,11 @@ const getQuestionStmt = db.prepare(`
     LIMIT 1
 `);
 
+const getQuestionByIdStmt = db.prepare(`
+    SELECT * FROM questions
+    WHERE id = ?
+`);
+
 const deleteQuestionStmt = db.prepare(`
     DELETE FROM questions
     WHERE id = ?
@@ -40,6 +45,10 @@ export function saveQuestion(avatar, nickname, questionText, weekDay = null, cat
 //get question
 export function getQuestion() {
     return getQuestionStmt.get();
+}
+
+export function getQuestionById(id) {
+    return getQuestionByIdStmt.get(id);
 }
 
 
